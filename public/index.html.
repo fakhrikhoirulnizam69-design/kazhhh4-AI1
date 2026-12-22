@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12"><title>KAZHH AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#252d40;--txt:#f4f6ff;--muted:#98a2b8;--accent:#8b7cff;--accent2:#42d6c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#24204d 0,transparent 45%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:1050px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:.5px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#090b12;font-weight:900}
+.status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:22px 0}
+.welcome{text-align:center;padding:25px 12px 10px}.welcome h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}.welcome p{color:var(--muted);margin:0}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:var(--txt);cursor:pointer}.tool b{display:block;margin:7px 0 3px}.tool small{color:var(--muted)}.tool span{font-size:20px}
+#chat{display:flex;flex-direction:column;gap:13px;padding-bottom:10px}
+.msg{max-width:88%;padding:13px 15px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#34305d;border:1px solid #514a91}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg img{display:block;max-width:100%;max-height:420px;border-radius:12px;margin-top:9px}.msg a{color:#bcb5ff}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 15%);padding:15px 0 4px}
+.composerbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:11px;box-shadow:0 15px 45px #0005}
+#prompt{width:100%;resize:vertical;min-height:55px;max-height:160px;background:transparent;color:var(--txt);border:0;outline:0;font:inherit;padding:7px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,.filelabel{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 13px;border-radius:12px;font:inherit;cursor:pointer}
+button.primary{background:linear-gradient(120deg,var(--accent),#6657d8);border:0;font-weight:700;padding-inline:18px}
+button:disabled{opacity:.5;cursor:wait}.filelabel input{display:none}.hint{color:var(--muted);font-size:11px;margin:9px 4px 0}
+#preview{display:none;max-width:120px;max-height:90px;border-radius:9px;margin:8px 0 0}
+#busy{display:none;color:var(--muted);font-size:13px;padding:8px}
+footer{color:#69738b;font-size:11px;text-align:center;padding:15px 0}
+@media(max-width:600px){.app{padding:12px}.tools{grid-template-columns:1fr}.tool{display:flex;align-items:center;gap:10px}.tool b{margin:0}.tool small{display:block}.welcome{padding-top:12px}.msg{max-width:95%}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">K</div><div>KAZHH AI <div style="font-size:10px;color:var(--muted);font-weight:500;letter-spacing:2px">YOUR CREATIVE ASSISTANT</div></div></div><div class="status">● AI workspace</div></header>
+<main>
+<section class="welcome" id="welcome"><h1>Halo, mau bikin apa hari ini?</h1><p>Tanya apa saja, pahami gambar, atau buat dan edit gambar dengan AI.</p></section>
+<section class="tools">
+<button class="tool" onclick="preset('Jelaskan konsep ini dengan bahasa yang mudah dipahami: ')"><span>✦</span><b>Tanya AI</b><small>Belajar, ide, dan diskusi</small></button>
+<button class="tool" onclick="preset('Buatkan gambar: ')"><span>🎨</span><b>Buat gambar</b><small>Ubah ide jadi visual</small></button>
+<button class="tool" onclick="preset('Edit gambar yang saya unggah: ')"><span>🪄</span><b>Edit gambar</b><small>Ubah foto dengan instruksi</small></button>
+</section>
+<section id="chat" aria-live="polite"></section><div id="busy">KAZHH AI sedang memproses...</div>
+</main>
+<section class="composer"><div class="composerbox">
+<textarea id="prompt" placeholder="Ketik pesan atau instruksi gambar..."></textarea>
+<img id="preview" alt="Preview gambar">
+<div class="controls"><label class="filelabel">＋ Gambar<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="clear" type="button" onclick="clearFile()">Hapus gambar</button><div style="flex:1"></div><button class="primary" id="send" onclick="send()">Kirim ↗</button></div>
+<div class="hint">Gambar maks. 8 MB. Hasil AI memerlukan backend dan API key yang valid.</div></div></section>
+<footer>KAZHH AI · API key disimpan di server, bukan di halaman ini.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);let chosen=null;
+function preset(t){$('#prompt').value=t;$('#prompt').focus()}
+$('#file').addEventListener('change',e=>{chosen=e.target.files[0]||null;let p=$('#preview');if(chosen){p.src=URL.createObjectURL(chosen);p.style.display='block'}else{p.style.display='none'}});
+function clearFile(){chosen=null;$('#file').value='';$('#preview').style.display='none'}
+function addMsg(who,text,img){$('#welcome').style.display='none';let d=document.createElement('div');d.className='msg '+who;d.textContent=text||'';if(img){let im=document.createElement('img');im.src=img;im.alt='Hasil gambar AI';d.appendChild(im);let a=document.createElement('a');a.href=img;a.download='kazhh-ai.png';a.textContent='Unduh gambar';a.style.display='block';a.style.marginTop='8px';d.appendChild(a)}$('#chat').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'})}
+async function send(){let text=$('#prompt').value.trim();if(!text&&!chosen)return;let file=chosen;addMsg('user',text||'Tolong analisis gambar ini.',file?URL.createObjectURL(file):null);$('#prompt').value='';clearFile();$('#send').disabled=true;$('#busy').style.display='block';
+try{let fd=new FormData();fd.append('message',text);if(file)fd.append('image',file);let r=await fetch('/api/chat',{method:'POST',body:fd});let j=await r.json();if(!r.ok)throw Error(j.error||'Permintaan gagal');addMsg('assistant',j.reply||'Selesai.',j.image?`data:image/png;base64,${j.image}`:null)}
+catch(e){addMsg('assistant','Belum bisa terhubung ke AI: '+e.message+'\nPastikan backend aktif, API key sudah diatur, dan server bisa diakses.')}
+finally{$('#send').disabled=false;$('#busy').style.display='none'}}
+$('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+</script></body></html>
